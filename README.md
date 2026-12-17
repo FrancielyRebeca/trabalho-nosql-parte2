@@ -26,7 +26,7 @@ trabalho-nosql-parte2/
 ├── .env                             # Credenciais locais (não versionado)
 ├── .gitignore                       # Arquivos ignorados pelo Git
 └── README.md
-
+```
 ## Pré-requisitos
 
 * Python 3.10+
