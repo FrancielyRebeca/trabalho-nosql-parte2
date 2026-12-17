@@ -1,0 +1,23 @@
+# Pesquisa NoSQL, Métodos de Mapeamento e Garantia de Restrições — Parte 2
+
+## 1. Pesquisa e Estudo de SGBDs NoSQL
+Bancos de dados NoSQL surgiram para atender demandas de escalabilidade horizontal, flexibilidade de esquema e diferentes padrões de acesso a dados em relação aos SGBDs relacionais tradicionais. Entre os principais modelos NoSQL destacam-se:
+- **Orientados a documentos (ex.: MongoDB):** armazenam dados em documentos flexíveis semelhantes a JSON (BSON), agrupados em coleções, suportando estruturas aninhadas (subdocumentos e arrays), índices secundários e validação de esquema.
+- **Chave-valor (ex.: Redis, DynamoDB):** otimizados para buscas extremamente rápidas por chave primária, ideais para cache, sessões e estados temporários.
+- **Colunares / família de colunas (ex.: Cassandra, HBase):** organizam dados por linhas e famílias de colunas, adequados para grandes volumes de escrita e consultas analíticas por faixa de chave.
+- **Grafos (ex.: Neo4j):** modelam entidades como nós e relacionamentos como arestas de primeira classe, ideais para redes, recomendações e caminhos/dependências.
+
+**Justificativa da escolha do MongoDB:** o MongoDB foi escolhido (e exigido na especificação da disciplina) por permitir representar entidades com atributos multivalorados nativos (como `email` e `telefone` em `usuarios`), aplicar validação declarativa de estrutura/domínio via `$jsonSchema`, criar índices únicos e integrar-se facilmente a aplicações em Python (`pymongo`) e pipelines de dados na Parte 3.
+
+## 2. Métodos de Mapeamento Relacional → NoSQL
+Na transição do modelo relacional (`universidade`) para o modelo documental do MongoDB, os principais métodos de mapeamento são:
+1. **Mapeamento 1:1 de entidades principais para coleções:** cada tabela forte/entidade central do esquema relacional (`usuarios`, `professores`, `departamentos`, `cursos`, `estudantes`, `vinculos`, `projetos`, `planos`, `disciplinas`, `semestres`, `salas`, `horarios`, `turmas`, `leciona`, `alocacoes`, `cursa`) pode ser mapeada para sua respectiva coleção quando acessada de forma independente ou referenciada por outras entidades.
+2. **Arrays e subdocumentos para atributos multivalorados/compostos:** colunas de vetor/array no PostgreSQL (como `email` e `telefone` em `usuario`) são mapeadas diretamente como listas (`array`) de strings no documento MongoDB.
+3. **Referenciamento por chave de negócio / identificador (`Referencing`):** relacionamentos entre entidades independentes com ciclos de vida próprios (como `estudantes.cpf -> usuarios.cpf`, `vinculos.mat_estudante -> estudantes.mat_estudante`, `vinculos.curso -> cursos.id_curso`, `turmas.cod_disc -> disciplinas.cod_disc`) são mantidos por referência (`cpf`, `mat_estudante`, `id_curso`, `cod_disc`), evitando duplicação excessiva e facilitando consultas e integração ETL.
+
+## 3. Como Garantir as Restrições no MongoDB
+Como o MongoDB não impõe todas as restrições relacionais automaticamente como um SGBD relacional clássico, as restrições do script `universidade` foram garantidas combinando recursos nativos do banco e regras na camada de aplicação:
+- **Restrição de chave (`PRIMARY KEY`, `UNIQUE` e chaves compostas):** garantida por **índices únicos** (`create_index(..., unique=True)`), incluindo chaves simples (`cpf`, `mat_professor`, `cod_depto`, `id_curso`, `mat_estudante`, `id_vinculo`, `id_projeto`, `cod_disc`, `id_sala`, `id_horario`, `id_turma`), índices únicos esparsos (`login` em `usuarios`, `cpf` em `professores` e `estudantes`) e índices compostos (`[nome, turno, campus, nivel]` em `cursos`, `[mat_estudante, ano]` em `planos`, `[ano, semestre]` em `semestres`, `[id_turma, mat_professor]` em `leciona`, `[id_turma, id_horario]` e `[id_horario, id_sala]` em `alocacoes`, `[mat_estudante, id_turma]` em `cursa`).
+- **Restrição `NOT NULL`:** garantida por meio do campo `required` e tipos permitidos (`null` apenas onde o script SQL permite `NULL`) dentro do `$jsonSchema` de cada coleção com `validationLevel: "strict"`.
+- **Restrição de domínio (`ENUM`, `CHECK` e limites de tamanho):** garantida no `$jsonSchema` por meio de `enum` (ex.: `formacao`, `tipo_jornada_trabalho`, `grau`, `turno`, `nivel`, `status`), `minimum`/`exclusiveMinimum` (ex.: `orcamento > 0` em `departamentos`, `creditos` entre `1` e `11` em `disciplinas`) e `maxLength`/`bsonType`.
+- **Restrição de integridade referencial (`FOREIGN KEY`):** implementada na camada de aplicação (`src/crud/`) antes de operações de inserção, atualização e exclusão — verificando a existência dos documentos referenciados (ex.: `cpf` em `usuarios`, `mat_estudante` em `estudantes`, `curso` em `cursos`) e bloqueando exclusões quando há registros dependentes.

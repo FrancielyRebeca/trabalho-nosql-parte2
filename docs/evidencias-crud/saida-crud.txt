@@ -1,0 +1,63 @@
+Entrada no terminal: python -m src.main
+
+Saída no terminal:
+Todas as 16 coleções, validações ($jsonSchema) e índices foram configurados.
+Carga inicial concluída com sucesso.
+
+=== 1. CRUD USUÁRIO ===
+Após INSERT:
+[{'cpf': 99999999999,
+  'data_nascimento': '2006-10-15',
+  'email': ['franciely.santos@dcomp.ufs.br'],
+  'login': 'teste_crud',
+  'nome': 'Franciely Rebeca Veras dos Santos',
+  'senha': '123',
+  'telefone': ['79123456789']}]
+Após UPDATE:
+[{'cpf': 99999999999,
+  'data_nascimento': '2006-10-15',
+  'email': ['franciely.santos@dcomp.ufs.br'],
+  'login': 'teste_crud',
+  'nome': 'Teste CRUD Atualizado',
+  'senha': '123',
+  'telefone': ['79123456789']}]
+Após DELETE (total encontrados): 0
+
+=== 2. CRUD CURSO ===
+Após INSERT:
+[{'campus': 'São Cristóvão',
+  'grau': 'Bacharelado',
+  'id_curso': 6,
+  'nivel': 'Graduação',
+  'nome': 'Engenharia de Software',
+  'turno': 'Noturno'}]
+Após UPDATE:
+[{'campus': 'São Cristóvão',
+  'grau': 'Bacharelado',
+  'id_curso': 6,
+  'nivel': 'Graduação',
+  'nome': 'Engenharia de Software',
+  'turno': 'Vespertino'}]
+Após DELETE (total encontrados): 0
+
+=== 3. CRUD ESTUDANTE & VÍNCULO ===
+Estudante após INSERT:
+[{'ano_ingresso': 2025, 'cpf': 88888888888, 'mat_estudante': 'E999', 'mc': 8.5}]
+Estudante após UPDATE:
+[{'ano_ingresso': 2025, 'cpf': 88888888888, 'mat_estudante': 'E999', 'mc': 9.2}]
+Vínculo após INSERT:
+[{'curso': 1,
+  'data_entrada': '2025-03-01',
+  'data_saida': None,
+  'id_vinculo': 14,
+  'mat_estudante': 'E999',
+  'status': 'Ativo'}]
+Vínculo após UPDATE:
+[{'curso': 1,
+  'data_entrada': '2025-03-01',
+  'data_saida': None,
+  'id_vinculo': 14,
+  'mat_estudante': 'E999',
+  'status': 'Formando'}]
+Vínculo após DELETE: 0
+Estudante após DELETE: 0
